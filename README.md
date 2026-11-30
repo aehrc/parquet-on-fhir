@@ -585,6 +585,18 @@ The `canonical_value_exact` annotation holds the value expressed in the
 canonical unit, and the `canonical_code` annotation holds the code of the
 canonical unit.
 
+The canonical value is computed from the quantity's `value` rounded to eight
+fractional digits using round-half-even, which is the value that the `numeric`
+annotation holds (see [Decimal values](#decimal-values)), whether or not the
+schema contains that annotation. A quantity whose value is 10<sup>30</sup> or
+greater in magnitude after rounding, so that it cannot be held in
+`DECIMAL(precision=38, scale=8)`, SHALL NOT have canonical annotations.
+
+For example, `1.000000001 g` is rounded to `1.00000000 g`, so it has the same
+canonical value as `1 g` and `1000 mg`. Rounding happens in the quantity's own
+unit, before conversion, so `0.123456789 mg` is rounded to `0.12345679 mg`,
+which is `0.00012345679 g`.
+
 The `canonical_code` annotation uses the `binary` Parquet primitive type, and
 the `STRING` logical type.
 
@@ -629,18 +641,20 @@ Here are some examples of quantities and their canonical annotations, using the
 base units of UCUM as the canonical units. The `value` and `scale` columns are
 the fields of the `canonical_value_exact` annotation:
 
-| Quantity      | Canonical value                    | value                                  | scale | canonical_code |
-|---------------|------------------------------------|----------------------------------------|-------|----------------|
-| `1 ng`        | `0.000000001 g`                    | 1                                      | 9     | g              |
-| `1000 pg`     | `0.000000001 g`                    | 1                                      | 9     | g              |
-| `4 ng`        | `0.000000004 g`                    | 4                                      | 9     | g              |
-| `250 pg`      | `0.00000000025 g`                  | 25                                     | 11    | g              |
-| `0 mg`        | `0 g`                              | 0                                      | 0     | g              |
-| `120 mm[Hg]`  | `15998640 g.m-1.s-2`               | 15998640                               | 0     | g.m-1.s-2      |
-| `37 Cel`      | `310.15 K`                         | 31015                                  | 2     | K              |
-| `98.6 [degF]` | `310.15 K`                         | 31015                                  | 2     | K              |
-| `310.15 K`    | `310.15 K`                         | 31015                                  | 2     | K              |
-| `1 [degF]`    | `255.927… K`, with the 7 recurring | 25592777777777777777777777777777777778 | 35    | K              |
+| Quantity         | Canonical value                    | value                                  | scale | canonical_code |
+|------------------|------------------------------------|----------------------------------------|-------|----------------|
+| `1 ng`           | `0.000000001 g`                    | 1                                      | 9     | g              |
+| `1000 pg`        | `0.000000001 g`                    | 1                                      | 9     | g              |
+| `4 ng`           | `0.000000004 g`                    | 4                                      | 9     | g              |
+| `250 pg`         | `0.00000000025 g`                  | 25                                     | 11    | g              |
+| `0 mg`           | `0 g`                              | 0                                      | 0     | g              |
+| `1.000000001 g`  | `1 g`                              | 1                                      | 0     | g              |
+| `0.123456789 mg` | `0.00012345679 g`                  | 12345679                               | 11    | g              |
+| `120 mm[Hg]`     | `15998640 g.m-1.s-2`               | 15998640                               | 0     | g.m-1.s-2      |
+| `37 Cel`         | `310.15 K`                         | 31015                                  | 2     | K              |
+| `98.6 [degF]`    | `310.15 K`                         | 31015                                  | 2     | K              |
+| `310.15 K`       | `310.15 K`                         | 31015                                  | 2     | K              |
+| `1 [degF]`       | `255.927… K`, with the 7 recurring | 25592777777777777777777777777777777778 | 35    | K              |
 
 Two quantities that have canonical annotations are equal if their
 `canonical_code` annotations are equal, and the `value` and `scale` fields of
