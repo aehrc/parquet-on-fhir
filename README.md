@@ -142,13 +142,26 @@ following table:
 | integer64    | INT64                  | INT(64, true)        |
 | markdown     | binary                 | STRING               |
 | oid          | binary                 | STRING               |
-| positiveInt  | INT32                  | INT(32, false)       |
+| positiveInt  | INT32                  | INT(32, true)        |
 | string       | binary                 | STRING               |
 | time         | binary                 | STRING               |
-| unsignedInt  | INT32                  | INT(32, false)       |
+| unsignedInt  | INT32                  | INT(32, true)        |
 | uri          | binary                 | STRING               |
 | url          | binary                 | STRING               |
 | uuid         | binary                 | STRING               |
+
+The `positiveInt` and `unsignedInt` types are restrictions of `integer` and
+have the same upper limit, so they use the same signed type. A consuming
+application SHALL also accept the `INT(32, false)` logical type for these two
+types. Accepting it means reading the values without refusing the table. The
+application can hold them as 32-bit or 64-bit integers. A value greater than
+2,147,483,647 is not a valid value of either type, and does not comply with the
+rule on FHIR data types below.
+
+A producer MAY write an `integer`, `integer64`, `positiveInt` or `unsignedInt`
+field with the primitive type in the table and no logical type. A consuming
+application SHALL read it as the signed logical type in the table,
+`INT(32, true)` or `INT(64, true)`.
 
 The format of the data stored within each field SHALL comply with the rules
 defined in the [Data Types](https://hl7.org/fhir/datatypes.html) section of the
@@ -595,6 +608,9 @@ schema that contains the following fields:
 |------------|--------------------------|--------------------------------|
 | value      | fixed_len_byte_array(16) | DECIMAL(precision=38, scale=0) |
 | scale      | INT32                    | INT(32, true)                  |
+
+The `scale` field MAY be written with no logical type, as for the integer types
+in [Primitive elements](#primitive-elements).
 
 The `value` and `scale` fields hold the canonical value as a scaled integer. The
 canonical value is equal to `value` × 10<sup>-`scale`</sup>, and its sign is the
