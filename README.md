@@ -54,8 +54,10 @@ field.
 ## Field optionality
 
 Every table that complies with this specification SHALL contain the
-`resourceType` field, marked as required within the schema, and the
-[layout column](#layout-column).
+`resourceType` field and the [layout column](#layout-column). The
+`resourceType` field MAY be marked as required or as optional within the
+schema, and every row SHALL have a value for it. A consuming application
+SHALL accept either marking.
 
 All other fields can be optionally included in the schema as needed to
 represent the data set. All fields other than `resourceType` SHALL be marked
