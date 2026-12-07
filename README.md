@@ -571,7 +571,11 @@ numeric form.
 The `numeric` annotation uses the `fixed_len_byte_array(16)` Parquet primitive
 type, and the `DECIMAL(precision=38, scale=8)` logical type. It holds the
 element's value rounded to eight fractional digits, the step size of the
-FHIRPath `Decimal` type. Values are rounded using round-half-even.
+FHIRPath `Decimal` type. A value that is halfway between the two nearest values
+SHALL be rounded away from zero.
+
+For example, `0.000000005` is rounded to `0.00000001`, and `-0.000000005` is
+rounded to `-0.00000001`.
 
 Here is an example of a schema that can accommodate Observation resources with
 an annotated decimal value:
@@ -601,16 +605,18 @@ canonical unit, and the `canonical_code` annotation holds the code of the
 canonical unit.
 
 The canonical value is computed from the quantity's `value` rounded to eight
-fractional digits using round-half-even, which is the value that the `numeric`
-annotation holds (see [Decimal values](#decimal-values)), whether or not the
-schema contains that annotation. A quantity whose value is 10<sup>30</sup> or
-greater in magnitude after rounding, so that it cannot be held in
-`DECIMAL(precision=38, scale=8)`, SHALL NOT have canonical annotations.
+fractional digits by the rule in [Decimal values](#decimal-values), which rounds
+a halfway value away from zero. This is the value that the `numeric` annotation
+holds, whether or not the schema contains that annotation. A quantity whose
+value is 10<sup>30</sup> or greater in magnitude after rounding, so that it
+cannot be held in `DECIMAL(precision=38, scale=8)`, SHALL NOT have canonical
+annotations.
 
 For example, `1.000000001 g` is rounded to `1.00000000 g`, so it has the same
-canonical value as `1 g` and `1000 mg`. Rounding happens in the quantity's own
-unit, before conversion, so `0.123456789 mg` is rounded to `0.12345679 mg`,
-which is `0.00012345679 g`.
+canonical value as `1 g` and `1000 mg`. A halfway value such as
+`0.000000005 g` is rounded to `0.00000001 g`. Rounding happens in the
+quantity's own unit, before conversion, so `0.123456789 mg` is rounded to
+`0.12345679 mg`, which is `0.00012345679 g`.
 
 The `canonical_code` annotation uses the `binary` Parquet primitive type, and
 the `STRING` logical type.
@@ -668,6 +674,7 @@ the fields of the `canonical_value_exact` annotation:
 | `0 mg`           | `0 g`                              | 0                                      | 0     | g              |
 | `1.000000001 g`  | `1 g`                              | 1                                      | 0     | g              |
 | `0.123456789 mg` | `0.00012345679 g`                  | 12345679                               | 11    | g              |
+| `0.000000005 g`  | `0.00000001 g`                     | 1                                      | 8     | g              |
 | `120 mm[Hg]`     | `15998640 g.m-1.s-2`               | 15998640                               | 0     | g.m-1.s-2      |
 | `37 Cel`         | `310.15 K`                         | 31015                                  | 2     | K              |
 | `98.6 [degF]`    | `310.15 K`                         | 31015                                  | 2     | K              |
