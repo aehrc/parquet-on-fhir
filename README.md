@@ -24,6 +24,8 @@ SHALL ignore any layout field that it does not recognise. A producer MAY add
 layout fields beyond those defined in this specification.
 The [layout column](#layout-column) is a layout field, and the rules in that
 section apply to it in place of the rule for unrecognised layout fields.
+[Recognising annotations](#recognising-annotations) says which layout fields a
+consumer recognises as annotations.
 
 For example, a `_birthDate` group that contains an `id` of `b1` and the layout
 fields `__start` and `__end` is converted to `"_birthDate": {"id": "b1"}` in
@@ -439,15 +441,52 @@ Each annotation is a field of its own. The annotations of an element are not
 grouped into a single structure. An annotation can have a group as its type
 where its value has more than one part.
 
-Each annotation defined in this specification provides a name and a description
-of the data type or schema for that field.
-
-Non-standard annotations can be included in the format provided that their names
-do not collide with the annotations defined in this specification.
+Each annotation defined in this specification provides a name, the data types of
+the elements that it annotates, and a description of the data type or schema for
+that field.
 
 Names of the form `__pof_v[n]` are reserved for the
 [layout column](#layout-column) and SHALL NOT be used for annotations or other
 layout fields.
+
+### Recognising annotations
+
+A producer MAY write annotations that are not defined in this specification. It
+SHALL NOT give any field the field name of an annotation defined in this
+specification (`__[annotation name]`) unless the field has the type defined for
+that annotation, and is a field of the container of an element that the
+annotation is defined for.
+
+A consumer SHALL recognise an annotation by its field name, its type and the
+element that it annotates. A field with the field name of an annotation defined
+in this specification is not that annotation if it has another type, or if it is
+not a field of the container of an element that the annotation is defined for.
+The consumer SHALL treat it as a layout field that it does not recognise, and
+SHALL NOT read its values as those of the annotation.
+
+The type of an annotation is its Parquet primitive type and its logical type.
+For example, a `__start` field of type `int96`, or of type `int64` with
+`TIMESTAMP(isAdjustedToUTC=true, unit=MILLIS)`, is not a `start` annotation
+(see [Date ranges](#date-ranges)).
+
+Where this specification permits a field to be written with another type, a
+field of that type also has the defined type. For example, the `scale` field of
+the `canonical_value_exact` annotation can be written as an `int32` with no
+logical type (see
+[Quantity unit canonicalization](#quantity-unit-canonicalization)).
+
+The type of an annotation that is a group is the names and types of the fields
+defined for it. A group has that type if it contains every one of those fields
+with its defined type. A consumer SHALL ignore any other field of the group. For
+example, a `__canonical_value_exact` group that contains `value`, `scale` and a
+third field is a `canonical_value_exact` annotation, and one that contains
+`value` alone is not.
+
+The elements that an annotation is defined for are given by their data types.
+For example, the `start` annotation is defined for elements of the `date`,
+`dateTime` and `instant` types, so a `__start` field of the defined type within
+the `_status` group of a `code` element is not a `start` annotation, and neither
+is a `__start` field at the root of the schema.
 
 ### Annotations on repeating elements
 
@@ -593,9 +632,11 @@ message Observation {
 
 ### Quantity unit canonicalization
 
-Elements of type Quantity can be annotated with the `canonical_value_exact`
-and `canonical_code` annotations to add canonical unit and value information.
-This can assist with comparison of Quantity values at query time.
+Elements of type Quantity, or of a type that is a constraint on it (Age, Count,
+Distance, Duration, MoneyQuantity or SimpleQuantity), can be annotated with the
+`canonical_value_exact` and `canonical_code` annotations to add canonical unit
+and value information. This can assist with comparison of Quantity values at
+query time.
 
 For example, temperature observations in Celsius or Fahrenheit could be
 canonicalized to Kelvin.
