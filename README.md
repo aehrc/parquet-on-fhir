@@ -575,9 +575,26 @@ included in the value.
 The `end` annotation describes the latest instant that is considered to be
 included in the value.
 
-For example, a value of `2014-06-01T12:05Z` would have a start of
-`2014-06-01T12:05:00.000000Z` and an end of `2014-06-01T12:05:59.999999Z` at
-microsecond precision.
+A value that is stated to the second, or to a fraction of a second, is a single
+instant if it has a timezone. Its `start` and `end` SHALL be the same.
+
+A value without a timezone could be in any timezone. This includes every `date`,
+and a `dateTime` that does not state a time. Its range SHALL be worked out as if
+it were in UTC, then widened by 14 hours in each direction, which is the largest
+offset that FHIR allows.
+
+For example, at microsecond precision:
+
+| Value                  | `start`                       | `end`                         |
+|------------------------|-------------------------------|-------------------------------|
+| `2014-06`              | `2014-05-31T10:00:00.000000Z` | `2014-07-01T13:59:59.999999Z` |
+| `2014-06-01T12:05:30Z` | `2014-06-01T12:05:30.000000Z` | `2014-06-01T12:05:30.000000Z` |
+| `2014-06-01T12:05:30`  | `2014-05-31T22:05:30.000000Z` | `2014-06-02T02:05:30.000000Z` |
+
+The range does not indicate whether the value had a timezone. The ranges of two
+values without a timezone can overlap even when their order is known, e.g. the
+dates `2014-06-01` and `2014-06-02`. A consumer that compares two such values
+SHOULD do so without the widening.
 
 Both the `start` and `end` annotations use the `int64` Parquet primitive type
 and the `TIMESTAMP(isAdjustedToUTC=true, unit=MICROS)` logical type, with
