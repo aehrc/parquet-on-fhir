@@ -594,10 +594,6 @@ For example, at microsecond precision:
 | `2014-06-01T12:05:30Z`     | `2014-06-01T12:05:30.000000Z` | `2014-06-01T12:05:30.999999Z` |
 | `2014-06-01T12:05:30.500Z` | `2014-06-01T12:05:30.500000Z` | `2014-06-01T12:05:30.500999Z` |
 
-The annotations do not define how values are compared. An implementation of
-FHIRPath or FHIR search is responsible for following the rules of that
-specification.
-
 Both the `start` and `end` annotations use the `int64` Parquet primitive type
 and the `TIMESTAMP(isAdjustedToUTC=true, unit=MICROS)` logical type, with
 values on the proleptic Gregorian calendar.
