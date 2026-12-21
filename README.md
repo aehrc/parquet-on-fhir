@@ -576,25 +576,25 @@ The `end` annotation describes the latest instant that is considered to be
 included in the value.
 
 A value that is stated to the second, or to a fraction of a second, is a single
-instant if it has a timezone. Its `start` and `end` SHALL be the same.
+instant. Its `start` and `end` SHALL be the same.
 
-A value without a timezone could be in any timezone. This includes every `date`,
-and a `dateTime` that does not state a time. Its range SHALL be worked out as if
-it were in UTC, then widened by 14 hours in each direction, which is the largest
-offset that FHIR allows.
+The range of a value without a timezone SHALL be worked out as if it were in
+UTC. This includes every `date`, and a `dateTime` that does not state a time.
 
 For example, at microsecond precision:
 
 | Value                  | `start`                       | `end`                         |
 |------------------------|-------------------------------|-------------------------------|
-| `2014-06`              | `2014-05-31T10:00:00.000000Z` | `2014-07-01T13:59:59.999999Z` |
+| `2014-06`              | `2014-06-01T00:00:00.000000Z` | `2014-06-30T23:59:59.999999Z` |
 | `2014-06-01T12:05:30Z` | `2014-06-01T12:05:30.000000Z` | `2014-06-01T12:05:30.000000Z` |
-| `2014-06-01T12:05:30`  | `2014-05-31T22:05:30.000000Z` | `2014-06-02T02:05:30.000000Z` |
+| `2014-06-01T12:05:30`  | `2014-06-01T12:05:30.000000Z` | `2014-06-01T12:05:30.000000Z` |
 
-The range does not indicate whether the value had a timezone. The ranges of two
-values without a timezone can overlap even when their order is known, e.g. the
-dates `2014-06-01` and `2014-06-02`. A consumer that compares two such values
-SHOULD do so without the widening.
+Where a value has no timezone, its actual timezone is unknown. Its range can
+differ from the actual instants by up to 14 hours, which is the largest offset
+that FHIR allows. For example, the range of the date `2014-06-01` starts after
+`2014-06-01T08:00:00+10:00`, which is `2014-05-31T22:00:00Z`. A consumer that
+compares a value without a timezone to a value that has one SHOULD take this
+into account, e.g. by widening the range by 14 hours in each direction.
 
 Both the `start` and `end` annotations use the `int64` Parquet primitive type
 and the `TIMESTAMP(isAdjustedToUTC=true, unit=MICROS)` logical type, with
