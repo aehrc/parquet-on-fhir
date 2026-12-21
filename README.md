@@ -575,9 +575,24 @@ included in the value.
 The `end` annotation describes the latest instant that is considered to be
 included in the value.
 
-For example, a value of `2014-06-01T12:05Z` would have a start of
-`2014-06-01T12:05:00.000000Z` and an end of `2014-06-01T12:05:59.999999Z` at
-microsecond precision.
+The range covers every instant that the value could represent, given the parts
+that are not stated. This applies to values of any precision, including those
+stated to the second or to a fraction of a second.
+
+The timezone of a value that does not state one is unknown. This includes every
+`date`, and a `dateTime` that does not state a time. The range SHALL allow for
+an offset of up to 14 hours in either direction, which is the largest that FHIR
+allows.
+
+For example, at microsecond precision:
+
+| Value                      | `start`                       | `end`                         |
+|----------------------------|-------------------------------|-------------------------------|
+| `2014-06`                  | `2014-05-31T10:00:00.000000Z` | `2014-07-01T13:59:59.999999Z` |
+| `2014-06-01`               | `2014-05-31T10:00:00.000000Z` | `2014-06-02T13:59:59.999999Z` |
+| `2014-06-01T12:05:30`      | `2014-05-31T22:05:30.000000Z` | `2014-06-02T02:05:30.999999Z` |
+| `2014-06-01T12:05:30Z`     | `2014-06-01T12:05:30.000000Z` | `2014-06-01T12:05:30.999999Z` |
+| `2014-06-01T12:05:30.500Z` | `2014-06-01T12:05:30.500000Z` | `2014-06-01T12:05:30.500999Z` |
 
 Both the `start` and `end` annotations use the `int64` Parquet primitive type
 and the `TIMESTAMP(isAdjustedToUTC=true, unit=MICROS)` logical type, with
